@@ -7,7 +7,7 @@ export const NodeDataSchema = z.object({
 export const CreateNodeSchema = z.object({
   id: z.string().optional(),
   type: z.string(),
-  data: z.object(z.any()),
+  data: z.record(z.string(), z.any()),
   position_x: z.number().optional(),
   position_y: z.number().optional(),
 });
