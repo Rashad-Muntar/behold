@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../../db/client";
+import { eq } from "drizzle-orm";
 import { workflows, nodes, edges } from "../../db/schema";
 
 export async function createWorkflow(data: {
@@ -53,13 +54,22 @@ const wk =  await db.insert(workflows).values({
      const eg = await db.insert(edges).values({
         id: edgeId,
         workflow_id: workflowId,
-        source_node_id: "f7172914-c3fd-4942-bdfb-2d7d52be1b91",
-        target_node_id: "f7172914-c3fd-4942-bdfb-2d7d52be1b91",
+        source_node_id: edge.source_node_id,
+        target_node_id: edge.target_node_id,
         condition_label: edge.condition_label || null,
       });
       console.log("Inserted node:", eg);
     }
   }
-
   return { id: workflowId };
+}
+
+export async function getWorkflowById(workflowId: string) {
+  const workflow = await db.select().from(workflows).where(eq(workflows.id, workflowId)).limit(1);
+  if (workflow.length === 0) {
+    return null;
+  }
+  const nodesData = await db.select().from(nodes).where(eq(nodes.workflow_id, workflowId));
+  const edgesData = await db.select().from(edges).where(eq(edges.workflow_id, workflowId));
+  return {workflow: workflow[0], nodes: nodesData, edges: edgesData};
 }
